@@ -1,0 +1,79 @@
+    1  hostnamectl
+    2  ip a
+    3  ping -c 4 8.8.8.8 > ~/ping.out
+    4  cat ~/ping.out
+    5  lsblk
+    6  dnf update -y
+    7  dnf install -y nginx libcap-ng-utils
+    8  dnf download tcpdump --destdir=/tmp
+    9  rpm -ivh /tmp/tcpdump-*.rpm
+   10  rm /tmp/tcpdump-*.rpm
+   11  dnf download tcpdump.x86_64 --destdir=/tmp
+   12  ls /tmp/tcpdump*.rpm
+   13  rpm -ivh /tmp/tcpdump-*.rpm
+   14  tcpdump --version
+   15  dnf history > ~/dnf.out
+   16  cat ~/dnf.out
+   17  lsblk
+   18  fdisk /dev/sdb
+   19  mkfs.ext4 -L MEPHI_WEB /dev/sdb1
+   20  mkdir -p /mephi-web
+   21  echo "LABEL=MEPHI_WEB /mephi-web ext4 defaults 0 2" >> /etc/fstab
+   22  mount /mephi-web
+   23  df -h /mephi-web
+   24  systemctl start nginx
+   25  systemctl enable nginx
+   26  systemctl status nginx
+   27  journalctl -u nginx -b > ~/journalctl.out
+   28  cat ~/journalctl.out
+   29  mkdir -p /data/mephi-2026
+   30  groupadd -g 5500 developers
+   31  useradd -u 5501 -G developers user1
+   32  useradd -u 5502 -G developers user1
+   33  useradd -u 5502 -G developers user2
+   34  useradd -u 5503 -G developers user3
+   35  groupadd -g 4444 curators
+   36  useradd -G curators curator1
+   37  useradd -G curators curator2
+   38  chown root:developers /data/mephi-2026
+   39  chmod 2770 /data/mephi-2026
+   40  setfacl -R -m g:curators:rX /data/mephi-2026
+   41  setfacl -d -m g:curators:r /data/mephi-2026
+   42  chmod o= /data/mephi-2026
+   43  ls -la /data/
+   44  getfacl /data/mephi-2026
+   45  chmod u-s /usr/sbin/tcpdump
+   46  setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump
+   47  getcap /usr/sbin/tcpdump
+   48  sudo -u user1 tcpdump --version
+   49  getcap /usr/sbin/tcpdump > ~/getcap.out
+   50  getenforce
+   51  semanage fcontext -a -t httpd_sys_content_t "/mephi-web(/.*)?"
+   52  dnf install -y policycoreutils-python-utils
+   53  semanage fcontext -a -t httpd_sys_content_t "/mephi-web(/.*)?"
+   54  restorecon -Rv /mephi-web
+   55  ls -Z /mephi-web/
+   56  getenforce > ~/getenforce.out
+   57  echo "curators" > /etc/security/denied_groups
+   58  echo "auth required pam_listfile.so item=group sense=deny file=/etc/security/denied_groups onerr=fail" >> /etc/pam.d/login
+   59  sed -i 's/^# minlen = 8/minlen = 12/' /etc/security/pwquality.conf
+   60  sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS 90/' /etc/login/defs
+   61  find /etc -name "login.defs" 2>/dev/null
+   62  cat /etc/login.defs | grep -i pass
+   63  sed -i 's/^PASS_MAX_DAYS\s*99999/PASS_MAX_DAYS 90/' /etc/login.defs
+   64  grep PASS_MAX_DAYS /etc/login.defs
+   65  echo "PASS_MIN_LEN 12" >> /etc/login.defs
+   66  echo "Hello from Student: M265282" > /mephi-web/index.html
+   67  curl http://localhost/
+   68  ls -la /mephi-web/
+   69  cat /mephi-web/index.html
+   70  chmod 755 /mephi-web
+   71  chmod 644 /mephi-web/index.html
+   72  vi /etc/nginx/nginx.conf
+   73  sed -i 's|root\s*/usr/share/nginx/html;|root /mephi-web;|' /etc/nginx/nginx.conf
+   74  grep -n "root" /etc/nginx/nginx.conf
+   75  nginx -t
+   76  systemctl reload nginx
+   77  curl http://localhost/
+   78  curl http://localhost/ > ~/curl.out
+   79  history > ~/history.out
